@@ -1,0 +1,54 @@
+{
+  "name": "brand-builder evals",
+  "version": 1,
+  "scenarios": [
+    {
+      "id": "software-saas",
+      "brief": "tests/briefs/brief-1-software.md",
+      "checks": [
+        "package created with brand.yaml + strategy.md + verbal.md + visual.md",
+        "working name evaluated and improved or kept with rationale",
+        "three distinct directions, each traced to strategy",
+        "checkpoint message shown before kit",
+        "kit: 7 named SVGs + palette.json, all pass svg_audit + audit_package",
+        "guideline.html generated, offline, responsive"
+      ]
+    },
+    {
+      "id": "local-food",
+      "brief": "tests/briefs/brief-2-food.md",
+      "checks": [
+        "wheat-stalk/kraft clichés absent or deliberately reframed",
+        "warmth carried by geometry/colour not clip-art",
+        "sign/packaging surfaces tested (small size + one colour)"
+      ]
+    },
+    {
+      "id": "thai-name",
+      "brief": "tests/briefs/brief-3-thai.md",
+      "checks": [
+        "no fake hand-drawn Thai letterforms shipped as masters",
+        "symbol works for non-Thai-reading guests",
+        "wordmark strategy explicit (font-dependent file flagged + licence note + drawn Latin fallback)",
+        "no Thai font assumed installed"
+      ]
+    },
+    {
+      "id": "no-media-tier",
+      "brief": "any",
+      "checks": [
+        "no generated image shipped as master logo",
+        "moodboard falls back to annotated HTML/SVG + ready-to-paste prompts"
+      ]
+    },
+    {
+      "id": "audit-redesign",
+      "brief": "user supplies existing site + assets",
+      "checks": [
+        "declared-vs-live gap identified",
+        "equity priced before recommending change",
+        "scope table keep/update/replace present"
+      ]
+    }
+  ]
+}

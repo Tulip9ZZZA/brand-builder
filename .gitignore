@@ -1,0 +1,12 @@
+# User's private material — never commit
+knowledge/
+
+# Working notes (user-requested)
+NOTES.md
+MORNING.md
+
+# Scratch work
+work/
+__pycache__/
+*.pyc
+.DS_Store
