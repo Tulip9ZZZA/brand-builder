@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Ochre &amp; Kiln — Favicon</title>
+  <rect width="64" height="64" rx="12" fill="#1F332B"/>
+  <path fill-rule="evenodd" fill="#D98A2B" d="M12,40 C12,20 20,10 32,10 C44,10 52,20 52,40 Z M24,40 C24,29 27,24 32,24 C37,24 40,29 40,40 Z"/>
+  <rect x="12" y="45" width="40" height="8" rx="4" fill="#E8D5B5"/>
+</svg>

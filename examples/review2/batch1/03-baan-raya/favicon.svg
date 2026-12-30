@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-labelledby="title">
+  <title id="title">บ้านระย้า favicon</title>
+  <!-- Chamfered octagon tile in Ink (matches primary seal geometry) -->
+  <path fill="#241712" d="M 16 2 L 48 2 L 62 16 L 62 48 L 48 62 L 16 62 L 2 48 L 2 16 Z"/>
+  <!-- Bold simplified mortar bowl in Paper -->
+  <path fill="#F4ECE0" d="
+    M 12 31
+    L 52 31
+    C 52 44 45 49 38 50
+    L 42 54
+    L 22 54
+    L 26 50
+    C 19 49 12 44 12 31 Z
+  "/>
+  <!-- Bold angled pestle in Paper -->
+  <path fill="#F4ECE0" d="
+    M 35 28
+    L 46 11
+    C 48 8 52 8 53 12
+    C 54 14 53 17 51 19
+    L 42 28 Z
+  "/>
+  <!-- Rising spice-flame seed in Accent -->
+  <path fill="#B6481E" d="
+    M 30 11
+    C 36 16 37 23 30 29
+    C 23 23 24 16 30 11 Z
+  "/>
+</svg>

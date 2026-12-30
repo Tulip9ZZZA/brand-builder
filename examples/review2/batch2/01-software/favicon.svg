@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <title>Matte — Favicon</title>
+  <rect width="256" height="256" fill="#1C2541"/>
+  <path d="M 44 204 V 64 H 80 L 128 136 L 176 64 H 212 V 204 H 176 V 124 L 128 192 L 80 124 V 204 Z" fill="#F4F6F9"/>
+  <rect x="176" y="34" width="36" height="20" fill="#C83E4D"/>
+</svg>

@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Lung Som Roasters Favicon">
+  <rect x="0" y="0" width="64" height="64" rx="14" fill="#F4ECE0"/>
+
+  <!-- Bold Terracotta Steam Curls -->
+  <g fill="#C84B2F">
+    <path d="M 22 20 C 19 15 21 11 25 8 C 28 6 28 3 25 1 C 30 3 32 8 29 12 C 26 16 26 18 27 20 Z"/>
+    <path d="M 34 20 C 31 15 33 10 37 7 C 40 5 40 3 37 1 C 42 3 44 8 41 12 C 38 16 38 18 39 20 Z"/>
+  </g>
+
+  <!-- Chunky Cup Handle -->
+  <path d="M 46 27 H 52 C 58 27 61 32 61 37 C 61 42 58 47 52 47 H 45 V 41 H 51 C 54 41 55 39 55 37 C 55 35 54 33 51 33 H 46 Z" fill="#261812"/>
+
+  <!-- Bold Rounded Cup Body -->
+  <path d="M 9 23 H 49 V 39 C 49 49 41 55 29 55 C 17 55 9 49 9 39 Z" fill="#261812"/>
+
+  <!-- Saucer Bar -->
+  <rect x="7" y="57" width="44" height="4" rx="2" fill="#261812"/>
+
+  <!-- Bold Moustache Knocked Out in Paper -->
+  <path d="M 29.0 33.5 C 31.8 27.9 37.4 28.2 41.6 32.4 C 43.7 34.3 45.1 33.2 46.1 29.3 C 47.2 32.1 46.5 38.2 42.3 40.5 C 37.0 43.0 32.1 39.4 29.0 37.7 C 25.9 39.4 20.9 43.0 15.7 40.5 C 11.5 38.2 10.8 32.1 11.9 29.3 C 12.9 33.2 14.3 34.3 16.4 32.4 C 20.6 28.2 26.2 27.9 29.0 33.5 Z" fill="#F4ECE0"/>
+</svg>

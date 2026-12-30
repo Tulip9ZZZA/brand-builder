@@ -1,0 +1,222 @@
+[
+  {
+    "batch": 1,
+    "slug": "03-baan-raya",
+    "label": "03 Baan Raya (TH) [B1]",
+    "dir": "batch1/03-baan-raya",
+    "pri_score": 84,
+    "fav_score": 92,
+    "pri_png": "batch1/03-baan-raya/logo-primary.png",
+    "fav64_png": "batch1/03-baan-raya/favicon-64.png",
+    "fav16_png": "batch1/03-baan-raya/favicon-16.png"
+  },
+  {
+    "batch": 1,
+    "slug": "04-spoke-steel",
+    "label": "04 Spoke & Steel [B1]",
+    "dir": "batch1/04-spoke-steel",
+    "pri_score": 91,
+    "fav_score": 91,
+    "pri_png": "batch1/04-spoke-steel/logo-primary.png",
+    "fav64_png": "batch1/04-spoke-steel/favicon-64.png",
+    "fav16_png": "batch1/04-spoke-steel/favicon-16.png"
+  },
+  {
+    "batch": 1,
+    "slug": "05-kurokawa",
+    "label": "05 Kurokawa (JP) [B1]",
+    "dir": "batch1/05-kurokawa",
+    "pri_score": 83,
+    "fav_score": 99,
+    "pri_png": "batch1/05-kurokawa/logo-primary.png",
+    "fav64_png": "batch1/05-kurokawa/favicon-64.png",
+    "fav16_png": "batch1/05-kurokawa/favicon-16.png"
+  },
+  {
+    "batch": 1,
+    "slug": "07-lung-som",
+    "label": "07 Lung Som (TH) [B1]",
+    "dir": "batch1/07-lung-som",
+    "pri_score": 90,
+    "fav_score": 99,
+    "pri_png": "batch1/07-lung-som/logo-primary.png",
+    "fav64_png": "batch1/07-lung-som/favicon-64.png",
+    "fav16_png": "batch1/07-lung-som/favicon-16.png"
+  },
+  {
+    "batch": 1,
+    "slug": "08-vektor",
+    "label": "08 Vektor Clinical [B1]",
+    "dir": "batch1/08-vektor",
+    "pri_score": 83,
+    "fav_score": 100,
+    "pri_png": "batch1/08-vektor/logo-primary.png",
+    "fav64_png": "batch1/08-vektor/favicon-64.png",
+    "fav16_png": "batch1/08-vektor/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "01-software",
+    "label": "01 Matte (SaaS) [B2]",
+    "dir": "batch2/01-software",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/01-software/logo-primary.png",
+    "fav64_png": "batch2/01-software/favicon-64.png",
+    "fav16_png": "batch2/01-software/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "02-food",
+    "label": "02 Nena's (Bakery) [B2]",
+    "dir": "batch2/02-food",
+    "pri_score": 92,
+    "fav_score": 100,
+    "pri_png": "batch2/02-food/logo-primary.png",
+    "fav64_png": "batch2/02-food/favicon-64.png",
+    "fav16_png": "batch2/02-food/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "06-solaia",
+    "label": "06 Solaia Solar [B2]",
+    "dir": "batch2/06-solaia",
+    "pri_score": 91,
+    "fav_score": 100,
+    "pri_png": "batch2/06-solaia/logo-primary.png",
+    "fav64_png": "batch2/06-solaia/favicon-64.png",
+    "fav16_png": "batch2/06-solaia/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "09-marrow-moss",
+    "label": "09 Marrow & Moss [B2]",
+    "dir": "batch2/09-marrow-moss",
+    "pri_score": 92,
+    "fav_score": 100,
+    "pri_png": "batch2/09-marrow-moss/logo-primary.png",
+    "fav64_png": "batch2/09-marrow-moss/favicon-64.png",
+    "fav16_png": "batch2/09-marrow-moss/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "10-noor-optics",
+    "label": "10 Noor Optics (AR) [B2]",
+    "dir": "batch2/10-noor-optics",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/10-noor-optics/logo-primary.png",
+    "fav64_png": "batch2/10-noor-optics/favicon-64.png",
+    "fav16_png": "batch2/10-noor-optics/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "11-haneul-kids",
+    "label": "11 Haneul Kids (KR) [B2]",
+    "dir": "batch2/11-haneul-kids",
+    "pri_score": 99,
+    "fav_score": 99,
+    "pri_png": "batch2/11-haneul-kids/logo-primary.png",
+    "fav64_png": "batch2/11-haneul-kids/favicon-64.png",
+    "fav16_png": "batch2/11-haneul-kids/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "12-tidewall",
+    "label": "12 Tidewall Freight [B2]",
+    "dir": "batch2/12-tidewall",
+    "pri_score": 99,
+    "fav_score": 100,
+    "pri_png": "batch2/12-tidewall/logo-primary.png",
+    "fav64_png": "batch2/12-tidewall/favicon-64.png",
+    "fav16_png": "batch2/12-tidewall/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "13-zora-cyber",
+    "label": "13 Zora Cyber [B2]",
+    "dir": "batch2/13-zora-cyber",
+    "pri_score": 91,
+    "fav_score": 100,
+    "pri_png": "batch2/13-zora-cyber/logo-primary.png",
+    "fav64_png": "batch2/13-zora-cyber/favicon-64.png",
+    "fav16_png": "batch2/13-zora-cyber/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "14-ca-phe-ben",
+    "label": "14 Ca Phe Ben (VN) [B2]",
+    "dir": "batch2/14-ca-phe-ben",
+    "pri_score": 98,
+    "fav_score": 100,
+    "pri_png": "batch2/14-ca-phe-ben/logo-primary.png",
+    "fav64_png": "batch2/14-ca-phe-ben/favicon-64.png",
+    "fav16_png": "batch2/14-ca-phe-ben/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "15-kinetika",
+    "label": "15 Kinetika Lab (RU) [B2]",
+    "dir": "batch2/15-kinetika",
+    "pri_score": 91,
+    "fav_score": 99,
+    "pri_png": "batch2/15-kinetika/logo-primary.png",
+    "fav64_png": "batch2/15-kinetika/favicon-64.png",
+    "fav16_png": "batch2/15-kinetika/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "16-ochre-kiln",
+    "label": "16 Ochre & Kiln [B2]",
+    "dir": "batch2/16-ochre-kiln",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/16-ochre-kiln/logo-primary.png",
+    "fav64_png": "batch2/16-ochre-kiln/favicon-64.png",
+    "fav16_png": "batch2/16-ochre-kiln/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "17-thalassa",
+    "label": "17 Thalassa Dive (GR) [B2]",
+    "dir": "batch2/17-thalassa",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/17-thalassa/logo-primary.png",
+    "fav64_png": "batch2/17-thalassa/favicon-64.png",
+    "fav16_png": "batch2/17-thalassa/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "18-pennywise",
+    "label": "18 Pennywise Ledger [B2]",
+    "dir": "batch2/18-pennywise",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/18-pennywise/logo-primary.png",
+    "fav64_png": "batch2/18-pennywise/favicon-64.png",
+    "fav16_png": "batch2/18-pennywise/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "19-verve",
+    "label": "19 Verve Ferments [B2]",
+    "dir": "batch2/19-verve",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/19-verve/logo-primary.png",
+    "fav64_png": "batch2/19-verve/favicon-64.png",
+    "fav16_png": "batch2/19-verve/favicon-16.png"
+  },
+  {
+    "batch": 2,
+    "slug": "20-baan-din-thai",
+    "label": "20 Baan Din Thai (TH) [B2]",
+    "dir": "batch2/20-baan-din-thai",
+    "pri_score": 100,
+    "fav_score": 100,
+    "pri_png": "batch2/20-baan-din-thai/logo-primary.png",
+    "fav64_png": "batch2/20-baan-din-thai/favicon-64.png",
+    "fav16_png": "batch2/20-baan-din-thai/favicon-16.png"
+  }
+]

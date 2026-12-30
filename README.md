@@ -17,22 +17,31 @@ pure-vector SVG); without it, it produces annotated boards and ready-to-paste im
 MIT licensed. No third-party logos are included. Core package, audit, and guideline scripts use
 Python 3 standard library only; `scripts/text_to_path.py` uses optional `fontTools` + `libharfbuzz`.
 
-## Logo output
+## Generated logo results
 
-The repository's own identity is a real output of the same SVG-first approach: a hand-built,
-outlined banner lockup and a square icon, both shipped as inspectable vector assets.
-
-<p align="center">
-  <img src="assets/logo-icon.svg" alt="Brand Builder generated logo icon" width="180" />
-  <br />
-  <em>Generated logo icon - pure SVG, ready for small-size use.</em>
-</p>
+These are real outputs from the review suite, not decorative mockups. The contact sheet shows
+20 generated brands with their primary SVG marks, favicon tests, and audit scores. Batch 1 is the
+baseline; Batch 2 shows the results after anti-sameness and small-size guardrails were added.
 
 <p align="center">
-  <img src="assets/logo-banner.svg" alt="Brand Builder generated banner logo" width="760" />
-  <br />
-  <em>Generated banner lockup - the README hero artwork.</em>
+  <a href="examples/review2/contact_sheet_all20.png">
+    <img src="examples/review2/contact_sheet_all20.png" alt="Contact sheet showing 20 generated brand logos, favicon tests, and SVG audit scores" width="100%" />
+  </a>
 </p>
+
+<p align="center"><em>20 generated logo results across software, food, solar, healthcare, optics, freight, cyber, and multilingual brand briefs.</em></p>
+
+Browse the complete [generated-logo review set](examples/review2/), including the original SVG
+masters, favicons, batch contact sheets, and machine-readable audit summary.
+
+## Start here
+
+1. Read [`SKILL.md`](SKILL.md) once so you understand the package contract and checkpoint flow.
+2. Give your agent a messy business brief. Include the audience, offer, desired feeling, context,
+   constraints, and anything the brand must avoid.
+3. Let the agent complete discovery, strategy, and verbal identity before it builds visual work.
+4. Review the three visual directions. Choose one before asking for the final logo kit.
+5. Audit and regenerate the package with the commands below.
 
 ## What it makes
 

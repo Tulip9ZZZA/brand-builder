@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Kurokawa Sound">
+  <rect width="64" height="64" rx="12" fill="#F2EFE9"/>
+  <path d="M55.75,21.42 A26.00,26.00 0 1 1 42.58,8.25 L40.13,13.73 A20.00,20.00 0 1 0 50.27,23.87 Z" fill="#141413"/>
+  <path d="M44.70,40.89 A15.50,15.50 0 1 1 23.11,19.30 L25.69,22.99 A11.00,11.00 0 1 0 41.01,38.31 Z" fill="#141413"/>
+  <path d="M40.70,27.26 52.72,15.24 48.76,11.28 36.74,23.30 Z" fill="#141413"/>
+  <circle cx="32" cy="32" r="4.8" fill="#B85A3A"/>
+</svg>

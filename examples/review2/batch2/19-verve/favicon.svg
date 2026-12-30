@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>Verve Ferments — Favicon</title>
+  <rect width="64" height="64" rx="12" fill="#D63324"/>
+  <path fill="#FFF5D6" d="M8,14 L20,14 L27,40 L34,14 L46,14 L33,52 L21,52 Z"/>
+  <path fill="#F4C430" d="M40,52 L56,52 A16,16 0 0,0 40,36 Z"/>
+</svg>
