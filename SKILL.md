@@ -69,7 +69,7 @@ wasn't.
 
 ## Scripts
 
-All dependency-free Python 3, run with `python3 scripts/<name>.py` (use the folder this skill
+Core scripts are dependency-free Python 3 (`text_to_path.py` uses optional `fontTools` + `libharfbuzz`), run with `python3 scripts/<name>.py` (use the folder this skill
 was loaded from; on Windows try `python` if `python3` is the Store stub):
 
 | Script | Use it to |
@@ -77,12 +77,13 @@ was loaded from; on Windows try `python` if `python3` is the Store stub):
 | `brandpkg.py` | `init` / `set` / `show` / `find` the brand package (manifest + artifact flags) |
 | `audit_package.py` | Check package completeness, SVG validity, WCAG contrast, broken links; check SKILL.md spec; scan a repo for secrets |
 | `svg_audit.py` | Audit logo SVGs: live text, rasters, filters, near-miss angles, tiny details, complexity |
-| `render_png.py` | Render SVG → PNG at exact sizes (with `cairosvg`/rsvg/Inkscape/browser); screenshot HTML |
+| `render_png.py` | Render SVG → PNG at exact sizes (`cairosvg`/`librsvg-ctypes`/rsvg/Inkscape/browser); screenshot HTML |
 | `preview_sheet.py` | HTML test sheet: size ladder, 16 px test, backgrounds, one-colour, shelf vs competitors |
 | `concept_sheet.py` | One-image overview of the three directions for the checkpoint |
+| `text_to_path.py` | Default wordmark builder: converts OFL/free fonts (Latin, Thai via HarfBuzz, etc.) to pure SVG `<path>` outlines |
 | `export_variants.py` | Black/white/mono/square/favicon + app-icon set from a final SVG |
 | `build_guideline.py` | Brand package → self-contained HTML guideline (same package → same output) |
-| `screenshot.py` | Screenshot an HTML file at desktop + phone widths (Playwright; clear message if absent) |
+| `screenshot.py` | Screenshot an HTML file at desktop + phone widths (Playwright or WeasyPrint + pdftocairo fallback) |
 
 **Look at your work.** Drawing SVG in code is drawing blind. After writing or changing a logo:
 render it, open the PNG with your image tool, and actually look. If you truly cannot render,
@@ -118,8 +119,9 @@ and say what each kit would contain.
 
 ### Stage 5 — Kit (only after the choice)
 Read `references/kit.md`. Refine the chosen direction; hand-build the final SVGs (primary,
-horizontal, stacked, symbol, one-colour, reversed, favicon — letterforms as paths, no live
-text). Palette with WCAG contrast pairs into `assets/palette.json`, typography with licence
+horizontal, stacked, symbol, one-colour, reversed, favicon). Build wordmarks (including Thai)
+with `scripts/text_to_path.py` from an installed OFL/free font so every glyph is a clean `<path>`
+with zero live `<text>`. Palette with WCAG contrast pairs into `assets/palette.json`, typography with licence
 notes, imagery direction. Audit + render + look, then write `visual.md`.
 
 ```bash
@@ -146,7 +148,8 @@ stage that's broken.
 
 1. **Positioning before pixels.** No sketching before the strategy exists — even a thin one.
 2. **One idea per mark**, explainable in one sentence; relevant, not literal; ownable, not
-   category-correct.
+   category-correct. Break default sameness: vary palette, ground, and lockup shape (never
+   default every brand to a cream card + icon-over-text + terracotta + hairline rules).
 3. **Aesthetic gate and idea gate are separate** — a clever concept never excuses bad form.
 4. **Voice sets temperature** — the mark, type, colour and imagery must match how the brand talks.
 5. **Hand-built SVG only** for master files. No live `<text>`, no rasters, no filters; letterforms

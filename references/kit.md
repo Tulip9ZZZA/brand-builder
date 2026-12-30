@@ -66,6 +66,7 @@ correct what the automation can't (optical thinning of the reversed cut, simplif
 7. **Audit everything, render everything, look:**
 
 ```bash
+python3 scripts/text_to_path.py "<Name>" --font <ofl-font.ttf> --size 72   # default for wordmarks (incl. Thai)
 python3 scripts/svg_audit.py assets/*.svg
 python3 scripts/audit_package.py --package <pkg>
 python3 scripts/render_png.py assets/*.svg --out-dir assets/renders --size 512

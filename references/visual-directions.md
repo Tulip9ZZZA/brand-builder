@@ -24,6 +24,8 @@ and why can only this brand own it?**
    circle the intersections worth building. Keep the map in the package (`visual.md` intro)
    so the reasoning survives.
 
+6. **Anti-convergence check.** Reject the default AI craft template (warm cream card + charcoal + terracotta accent + centered icon stacked above text with thin rules). Pull ground colour, accent temperature, and lockup shape (horizontal, wordmark, monogram, dark field, or badge) directly from the brief's real surfaces and environment.
+
 ## Three directions, three arguments
 
 Produce **three genuinely different directions** — not three executions of one idea. Useful
@@ -47,7 +49,7 @@ spreads: (A) the strategy-literal safe-but-strong route, (B) the opposite-of-cat
 
 ## Build and test each direction
 
-For each direction build the symbol/lockup in SVG (`references/logo-craft.md`), then:
+For each direction build the symbol/lockup in SVG (`references/logo-craft.md`), using `scripts/text_to_path.py` as the default for wordmarks (including Thai), then:
 
 ```bash
 python3 scripts/svg_audit.py direction-a.svg direction-b.svg direction-c.svg

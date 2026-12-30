@@ -35,6 +35,15 @@ does. Judge marks on endurance, not launch splash. Memory beats prettiness: memo
   `logo-stacked.svg`, `logo-symbol.svg`, `logo-mono.svg`, `logo-reversed.svg`,
   `favicon.svg` — the kit, audit and guideline stages all expect these names.
 
+## Anti-sameness & small-size guardrails
+
+AI-built logos drift into one look unless you actively break it:
+- **No default cream + charcoal + terracotta.** Pick ground, ink and accent from the brand's actual world (cobalt, moss, vermilion, bone, ink-black, brass, slate, acid-lime, etc.). Consider dark or saturated primary fields when the positioning earns it.
+- **Vary the lockup architecture.** Do not default every brand to a `1:1` tinted card with a centered icon stacked over centered text. Use horizontal lockups (`viewBox="0 0 640 256"`), pure wordmarks with one ownable letterform move, compact monograms, or asymmetric mark+type pairings when they fit the surfaces better.
+- **Zero decorative crutches.** Skip hairline outer borders, flanking rules, and tiny 2-4 px dots/diamonds. Every primitive must survive at 24 px; drop any detail below ~2.5% of the canvas width.
+- **Secondary text floor.** Sub-lines (location, category, second script) must be at least ~25-30% of primary wordmark height, or omit them from the primary lockup so they do not turn into dust.
+- **16 px favicon discipline.** Build `favicon.svg` as a dedicated high-contrast tile (<= 3 bold shapes, thick strokes >= 10% of tile width, no fine steam/rules/sub-text) that stays unmistakable at 16x16.
+
 ## Optical refinement (where AI-drawn marks usually fail)
 
 - **Overshoot**: round and pointed forms overshoot the baseline/cap by ~1–3% so they *look*
@@ -78,22 +87,24 @@ Then check, in order:
 - **Peer test**: next to 3–4 exemplary marks of the same technique, yours should look equally
   resolved.
 
-## Non-Latin and multilingual names
+## Wordmarks and Non-Latin scripts (default: `scripts/text_to_path.py`)
 
-Hand-constructing non-Latin letterforms you don't know is how brands get fake-looking type.
-If the name is in a script you cannot draw credibly:
+Use `scripts/text_to_path.py` as the **default** way to build wordmarks for both Latin and
+non-Latin scripts (including Thai via HarfBuzz shaping):
 
-1. Build the **symbol** as the master mark.
-2. Pair it with the name set in a real, licensed font — deliver the wordmark as a
-   font-dependent SVG (marked clearly, live text OK in a *separate* file named
-   `logo-wordmark-font.svg` with a README note) plus the font name, licence and download
-   source. Never claim font-dependent SVG is a master file.
-3. Provide the Latin transliteration as a drawn path lockup for international surfaces where
-   the script can't be typeset locally.
-4. Say plainly that the sign printer / local vendor must own or install the font; offer the
-   fallback (symbol + drawn Latin lockup) as the universal cut.
-5. Check the script renders at all sizes you promise; if no local font exists, say so and
-   don't pretend.
+```bash
+python3 scripts/text_to_path.py "Brand Name" --font /path/to/OFL-Font.ttf --size 72 --tracking 0.02
+python3 scripts/text_to_path.py "บ้านระย้า" --font /path/to/Thai-OFL.ttf --size 72 --tracking 0.0
+```
+
+1. Pick an installed free-licensed (SIL OFL-1.1 / Apache-2.0 / MIT) font that covers the script.
+2. Run `scripts/text_to_path.py` to emit pure SVG `<path>` outlines (zero live `<text>`) and
+   record the font family and licence in `visual.md`. Keep `--tracking` in em units
+   (`abs(tracking) <= 1.0`, and `0.0` for connected/complex scripts like Thai or Arabic).
+3. Render the outlined wordmark with `scripts/render_png.py` and visually inspect vowel/tone
+   mark placement (e.g., Thai above/below marks) at both 512 px and small sizes.
+4. Only if no local licensed font exists for that script on the machine: build the symbol as the
+   master mark, document the missing font plainly, and pair it with a Latin transliteration lockup.
 
 ## Reference library (optional, user-supplied)
 

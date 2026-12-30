@@ -462,14 +462,34 @@ class TestUpgrades(unittest.TestCase):
 
     def test_text_to_path_tracking_guardrail_and_outline(self):
         import text_to_path
-        font = "/usr/share/fonts/truetype/remy-style-packs/ArchivoBlack-Regular.ttf"
-        if not os.path.isfile(font):
-            self.skipTest("OFL test font not installed")
+        def _find_font(hints):
+            for base in ("/usr/share/fonts", "/Library/Fonts", "C:\\Windows\\Fonts"):
+                if not os.path.isdir(base):
+                    continue
+                for r, _, files in os.walk(base):
+                    for fn in sorted(files):
+                        if fn.lower().endswith((".ttf", ".otf")):
+                            low = fn.lower()
+                            if any(h in low for h in hints):
+                                return os.path.join(r, fn)
+            for base in ("/usr/share/fonts",):
+                for r, _, files in os.walk(base):
+                    for fn in sorted(files):
+                        if fn.lower().endswith((".ttf", ".otf")):
+                            return os.path.join(r, fn)
+            return None
+        latin_font = _find_font(["archivoblack", "dejavusans", "liberation", "noto", "droid"])
+        self.assertIsNotNone(latin_font, "Expected at least one system TTF/OTF font for text_to_path test")
         with self.assertRaises(ValueError):
-            text_to_path.text_to_svg_paths("TEST", font, size=72, tracking=2.5)
-        out = text_to_path.text_to_svg_paths("TEST", font, size=72, tracking=0.04)
+            text_to_path.text_to_svg_paths("TEST", latin_font, size=72, tracking=2.5)
+        out = text_to_path.text_to_svg_paths("TEST", latin_font, size=72, tracking=0.04)
         self.assertIn("<path d=", out["svg_group"])
         self.assertGreater(out["width"], 0)
+        thai_font = _find_font(["thai", "droidsansfallback"])
+        if thai_font:
+            th = text_to_path.text_to_svg_paths("บ้านระย้า", thai_font, size=72, tracking=0.0)
+            self.assertIn("<path d=", th["svg_group"])
+            self.assertGreater(th["width"], 0)
 
     def test_render_png_out_dir_16px_does_not_overwrite_512(self):
         import render_png
