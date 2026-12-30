@@ -1,127 +1,130 @@
-<div align="center">
-  <img src="assets/brand-builder-mark.svg" alt="Brand Builder mark" width="120" />
-  <h1>Brand Builder</h1>
-  <p><strong>Turn a rough business brief into a coherent brand package your next agent session can continue.</strong></p>
-  <p>
-    <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-171A2B.svg" alt="MIT License"></a>
-    <a href="https://agentskills.io"><img src="https://img.shields.io/badge/format-Agent%20Skill-FF7657.svg" alt="Agent Skill"></a>
-    <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.8%2B-3776AB.svg" alt="Python 3.8 or newer"></a>
-  </p>
-</div>
+<p align="center">
+  <img src="assets/logo-banner.svg" alt="brand-builder" width="760" />
+</p>
 
-Brand Builder is an open-source [Agent Skill](https://agentskills.io) for building a brand from a messy starting point. It connects positioning, naming, voice, messaging, visual direction, and a hand-built SVG logo kit into one portable **brand package**.
+# brand-builder
 
-The workflow adapts to the tools available to the agent. If image generation is available, it can create mood boards and mockups as references. Master logos remain hand-built SVG files; without image generation, the skill falls back to annotated boards and ready-to-paste prompts.
+An open-source [Agent Skill](https://agentskills.io) that takes a rough description of a
+business and produces a complete, coherent brand: strategy, naming, voice, messaging, three
+distinct logo directions, a full hand-built SVG logo kit, a colour palette with WCAG contrast
+checks, typography with licence notes, and a self-contained HTML brand guideline - all held
+in one **brand package** so any later session continues without re-asking.
 
-## What you get
+One skill, one entry point. It adapts to whatever tools your agent actually has: with image
+generation it builds mood boards and mockups (references only - master logos are always
+hand-built SVG); without it, it produces annotated boards and ready-to-paste image prompts.
 
-A completed brand package has a predictable structure:
+MIT licensed. No third-party logos are included; scripts are dependency-free Python 3.
 
-```text
+## What it makes
+
+```
 <your-brand>/
-├── brand.yaml          # manifest and artifact flags
-├── strategy.md         # positioning, audience, competitors, values
-├── verbal.md           # name, voice, messaging, tagline, story
-├── visual.md           # directions, chosen system, colour, type, imagery
-├── assets/             # SVG logo kit, palette, icons, and renders
-├── guideline.html      # generated, self-contained brand guideline
-└── audit.md            # critique/redesign findings when applicable
+  brand.yaml          # manifest - the queryable head
+  strategy.md         # positioning, audience, competitors, vision, mission, values, personality
+  verbal.md           # name, voice, messaging, tagline, story, vocabulary
+  visual.md           # three directions, chosen direction, logo usage, colour, type, imagery
+  assets/             # logo-primary/horizontal/stacked/symbol/mono/reversed/favicon.svg + palette.json + renders
+  guideline.html      # generated, self-contained - opens offline, reads well on a phone
+  audit.md            # (audit/redesign mode)
 ```
 
-The full build runs through discovery, strategy, verbal identity, three visual directions, a user checkpoint, the selected logo kit, and a generated guideline. Individual stages can also be run independently.
+## Install
 
-## Quick start
+The skill is one folder. The verified method works with any agent that can read files:
 
-Brand Builder is a folder-based skill. Copy or symlink the directory containing `SKILL.md`, `references/`, and `scripts/` into the skill directory used by your agent client.
+- Point the agent at the folder and say: "Follow `brand-builder/SKILL.md` exactly."
+- Keep `SKILL.md`, `references/`, `scripts/`, `assets/` and `tests/` together;
+  the skill resolves them relative to its own folder.
+- Client-specific install locations (e.g. Claude Code's skill folders) follow your
+  client's convention - the file layout above is the only requirement.
+
+Requirements: Python 3.8+ (standard library only). Optional but recommended: `cairosvg`
+(`pip install cairosvg`) or any SVG renderer so the agent can render and look at its work.
+Optional: your own reference-logo library at `assets/library/` (never shipped with this skill -
+see `NOTICE.md`).
+
+## Try it
+
+Give your agent a messy brief and ask for a brand:
+
+> "Build the brand for this: my family runs a small ceramics studio and we're finally opening
+> a storefront. hand-thrown mugs and planters, mostly women 25-45, we sell at markets and on
+> Instagram. we want warm and crafty but not twee. no name yet. budget is small."
+
+The agent will create the package, ask at most five questions (or state assumptions), write
+strategy → verbal → three logo directions (and stop for your choice), then build the kit and
+the guideline. Then regenerate the guideline any time the package changes:
 
 ```bash
-git clone https://github.com/Tulip9ZZZA/brand-builder.git
-cd brand-builder
+python3 brand-builder/scripts/build_guideline.py your-brand/
+python3 brand-builder/scripts/audit_package.py --package your-brand/
 ```
 
-Requirements:
+## A real worked example
 
-- Python 3.8 or newer
-- Standard-library Python only for the core scripts
-- Optional: `cairosvg` or another SVG renderer so the agent can inspect logo work
+Test brief 1 (`tests/briefs/brief-1-software.md` - a deliberately messy brief for a
+photographer scheduling tool) was run end to end by a fresh agent using only this skill.
+What it produced in the documented run:
 
-Then point your agent at `SKILL.md` and provide a brief such as:
-
-> Build the brand for a small ceramics studio opening its first storefront. We want warm and crafted, but not twee.
-
-The agent will create a package, state assumptions or ask a small number of high-value questions, develop strategy and verbal identity, then present three visual directions before building the final kit.
-
-## Regenerate and audit a package
-
-Once a package exists, the generated guideline and audit can be refreshed directly:
-
-```bash
-python3 scripts/build_guideline.py path/to/your-brand/
-python3 scripts/audit_package.py --package path/to/your-brand/
-```
-
-Useful logo checks include:
-
-```bash
-python3 scripts/svg_audit.py path/to/your-brand/assets/*.svg
-python3 scripts/render_png.py path/to/your-brand/assets/*.svg \
-  --out-dir path/to/your-brand/renders --size 512
-```
+- **Strategy**: positioning sentence "For solo photographers, Sittings is the only booking
+  studio that turns a DM into a booked, paid, and papered sitting" - with the competitor
+  test applied (the sentence fails on Calendly's wall and on the DM's wall), a bullseye
+  persona, first surfaces, refused clichés, and a signed-off-feel values list.
+- **Naming**: the working title "Lumen Bookings" was killed with evidence (two live
+  same-audience products named Lumen); "Sittings" chosen from finalists with real
+  prior-art/domain checks recorded in `verbal.md`.
+- **Three directions**: A "Held Hour" (arc + golden disc - recommended and chosen),
+  B "Studio Stamp" (seal), C "Portrait Frame" - all built, audited, rendered.
+- **Kit**: 7 hand-built SVGs (`logo-primary/horizontal/stacked/symbol/mono/reversed/favicon`),
+  5-colour palette with 7 WCAG contrast pairs (all passing), icon set + webmanifest,
+  renders at 512/64/16 px.
+- **Guideline**: 53 KB self-contained HTML, zero external references, screenshots verified
+  at desktop and 380 px.
+- **Audits**: `audit_package` 0 fail / 0 warn; `svg_audit` 100/100 on kit masters; the
+  availability table survived independent spot-checking (the killed "Lumen" name really is
+  taken by photographer-tools).
 
 ## Stage map
 
-| Stage | Output |
-| --- | --- |
-| Discovery | Package manifest, intake, assumptions |
-| Strategy | Positioning, audience, competitors, vision, mission, values, personality |
-| Verbal | Name, voice, messaging, tagline, story, vocabulary |
-| Visual directions | Three distinct SVG directions and a checkpoint before the kit |
-| Kit | Primary, horizontal, stacked, symbol, monochrome, reversed, and favicon SVGs plus palette and renders |
-| Guideline | Self-contained `guideline.html` that works offline and responds to small screens |
-| Critique / redesign | `audit.md` and updated stages when improving an existing brand |
+| Stage | Alone? | Output |
+|---|---|---|
+| Discovery | yes | package + `strategy.md` intake, assumptions |
+| Strategy | yes | `strategy.md` |
+| Verbal (naming, voice, messaging, tagline, story) | yes | `verbal.md` |
+| Visual directions | - | three SVG directions + checkpoint (stops for your choice) |
+| Kit | after choice | 7 SVGs + `palette.json` + renders |
+| Guideline | yes | `guideline.html` |
+| Critique / redesign | yes | `audit.md` or updated stages |
 
-## Design principles
+## Limits
 
-- Positioning before pixels.
-- One clear idea per mark.
-- Hand-built SVG masters only: no live text, rasters, or filters.
-- Test at small sizes, in one colour, reversed, and against category references.
-- Treat generated images as references, never as logo masters.
-- Record what was tested, what was skipped, and what still needs human review.
-
-## Repository map
-
-- [`SKILL.md`](SKILL.md) — operating instructions and stage workflow
-- [`references/`](references/) — discovery, strategy, verbal, visual, craft, kit, and guideline guidance
-- [`scripts/`](scripts/) — dependency-light package, audit, SVG, rendering, and guideline utilities
-- [`tests/`](tests/) — evaluation scenarios and deliberately messy briefs
-- [`NOTICE`](NOTICE) — upstream attribution and licensing notes
-
-## Development and validation
-
-The project has no third-party runtime dependencies. Before opening a pull request, run the relevant checks for any changed scripts or references:
-
-```bash
-python3 -m compileall -q scripts
-python3 scripts/audit_package.py --help
-python3 scripts/svg_audit.py --help
-git diff --check
-```
-
-For changes to the package format or generated output, run the commands in **Regenerate and audit a package** against a representative package and include the result in the pull request description.
-
-## Limits and responsible use
-
-- Brand Builder does not provide trademark clearance. Have a qualified professional perform a clearance search before launch.
-- No third-party logos are shipped. Bring your own reference library if you want shelf tests against real marks.
-- HEX/RGB values are exact; print colour conversions vary with substrate and press.
-- Non-Latin wordmarks may be delivered as a symbol plus a licensed-font strategy unless the drawing agent can credibly construct the script.
-- Font licences must be confirmed before commercial use.
+- **No trademark clearance.** The agent can run prior-art and domain *checks* when it has
+  network access, but that is not legal clearance. Get a professional search before a name
+  goes to market.
+- **No third-party logos shipped.** Reference libraries are trademarks; bring your own folder
+  if you want shelf tests against real marks.
+- **Colour in print is guidance only.** HEX/RGB are exact; CMYK/Pantone notes shift by
+  substrate and press.
+- **Non-Latin wordmarks** are delivered as symbol + licensed-font strategy (see
+  `references/logo-craft.md`) unless the drawing agent can credibly construct the script.
+- **Generated images are references, never masters.** What the skill generates and what it
+  tested is always stated; what failed is reported, not hidden.
+- Font licences are noted but must be confirmed by you before commercial use.
 
 ## Credits
 
-The project builds on MIT-licensed work from [logo-design-skill](https://github.com/kaankiziltug/logo-design-skill) and adapts package architecture and naming/voice concepts from [brand-skills](https://github.com/cofoundy/brand-skills). See [`NOTICE`](NOTICE) for the full attribution record.
+Built on two MIT projects - logo craft and scripts reused from
+[logo-design-skill](https://github.com/kaankiziltug/logo-design-skill); package architecture
+and naming/voice concepts adapted from [brand-skills](https://github.com/cofoundy/brand-skills)
+and its upstreams. Full notices in [NOTICE](NOTICE.md).
 
-## License
+## Licence
 
-MIT — see [`LICENSE`](LICENSE).
+MIT - see [LICENSE](LICENSE).
+
+## Outlined typography & rendering
+
+- `scripts/text_to_path.py`: converts free-licensed OFL fonts to pure SVG `<path>` outlines using `fontTools` + `libharfbuzz` (including Thai shaping) with an em-unit tracking guardrail (`abs(tracking) <= 1.0`).
+- `scripts/render_png.py`: includes a native `librsvg-ctypes` backend and writes `<stem>-<size>.png` in `--out-dir` when `--size != 512` so 16px renders do not overwrite 512px masters.
+- `scripts/screenshot.py`: falls back to `weasyprint` + `pdftocairo` when Playwright is unavailable.

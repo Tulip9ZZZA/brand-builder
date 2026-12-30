@@ -104,7 +104,47 @@ def check_package(pkg):
             fail(f"package: artifacts.{art}=true but {fname} missing")
         if on_disk and not flagged:
             warn(f"package: {fname} exists but artifacts.{art} is not true")
+    built_any = any(os.path.isfile(os.path.join(pkg, f)) for f in set(file_map.values())) or (
+        os.path.isdir(os.path.join(pkg, "assets")) and bool(os.listdir(os.path.join(pkg, "assets"))))
+    if not built_any:
+        fail("package: nothing is built yet (no stage files, assets, or guideline)")
 
+    # ---- stage contract: a stage that exists must be COMPLETE (fix 1)
+    REQUIRED_HEADINGS = {
+        "strategy.md": ["Positioning", "Audience", "Competitors", "First surfaces",
+                        "Vision", "Mission", "Values", "Personality"],
+        "verbal.md": ["Voice", "Messaging", "Tagline", "Story", "Vocabulary"],
+        "visual.md": ["Directions", "Chosen", "Colour", "Typography", "Imagery"],
+    }
+    for fname, headings in REQUIRED_HEADINGS.items():
+        path = os.path.join(pkg, fname)
+        if not os.path.isfile(path):
+            continue  # stage not started — fine
+        text = open(path, encoding="utf-8").read()
+        present = {m.group(1).strip() for m in re.finditer(r"^##\s+(.+?)\s*$", text, re.M)}
+        missing = [h for h in headings if h not in present]
+        if missing:
+            fail(f"stage: {fname} is missing required headings: {', '.join(missing)} "
+                 "(a stage file that exists must be complete — finish it or delete it)")
+
+    # ---- kit contract: ## Chosen present (or kit flag) => full kit must exist
+    visual_path = os.path.join(pkg, "visual.md")
+    kit_claimed = data.get("artifacts", {}).get("kit") == "true"
+    if os.path.isfile(visual_path):
+        visual_text = open(visual_path, encoding="utf-8").read()
+        if re.search(r"^##\s+Chosen\s*$", visual_text, re.M):
+            kit_claimed = True
+    if kit_claimed:
+        assets_dir = os.path.join(pkg, "assets")
+        for name in ("logo-primary", "logo-horizontal", "logo-stacked", "logo-symbol",
+                     "logo-mono", "logo-reversed", "favicon"):
+            if not os.path.isfile(os.path.join(assets_dir, f"{name}.svg")):
+                fail(f"kit: assets/{name}.svg missing — a chosen direction needs the full kit "
+                     "(delete ## Chosen if the kit stage has not run)")
+        if not os.path.isfile(os.path.join(assets_dir, "palette.json")):
+            fail("kit: assets/palette.json missing — colour stage requires declared colours + contrast pairs")
+
+    # ---- SVG audit + sanitization (fix 2)
     assets = os.path.join(pkg, "assets")
     if os.path.isdir(assets):
         svgs = sorted(
@@ -116,12 +156,24 @@ def check_package(pkg):
             except Exception as exc:
                 fail(f"svg: {rel(svg, pkg)} unreadable: {exc}")
                 continue
-            for problem in info.get("problems", []):
-                fail(f"svg: {rel(svg, pkg)}: {problem}")
+            for finding in info.get("findings", []):
+                if finding.get("level") == "FAIL":
+                    fail(f"svg: {rel(svg, pkg)}: [{finding.get('code')}] {finding.get('message')}")
+            if re.search(r"@import\b|url\(\s*['\"]?https?://", text, re.I):
+                fail(f"svg: {rel(svg, pkg)}: external @import/url() in <style> — logos must be self-contained")
             if "<text" in text:
                 fail(f"svg: {rel(svg, pkg)}: live <text> in final file (letterforms must be paths)")
             if "<image" in text:
                 fail(f"svg: {rel(svg, pkg)}: embedded raster <image>")
+            if re.search(r"<script[\s>]", text, re.I):
+                fail(f"svg: {rel(svg, pkg)}: contains <script> — not allowed in a logo file")
+            for m in re.finditer(r"\s(on[a-z]+)\s*=", text, re.I):
+                fail(f"svg: {rel(svg, pkg)}: event handler '{m.group(1)}' — not allowed")
+            for m in re.finditer(r"(?:href|src)\s*=\s*['\"]([^'\"]+)['\"]", text, re.I):
+                target = m.group(1).strip()
+                if target.lower().startswith(("http://", "https://", "javascript:", "data:")) \
+                        and not target.startswith("data:image/svg+xml"):
+                    fail(f"svg: {rel(svg, pkg)}: external reference {target[:60]} — logos must be self-contained")
             if "<filter" in text or "<mask" in text:
                 warn(f"svg: {rel(svg, pkg)}: uses filter/mask — check it renders everywhere")
             if "<title" not in text:
@@ -132,7 +184,8 @@ def check_package(pkg):
     else:
         warn("package: no assets/ folder yet")
 
-    pal_path = os.path.join(assets, "palette.json")
+    # ---- palette validation (fix 2)
+    pal_path = os.path.join(assets, "palette.json") if os.path.isdir(assets) else os.path.join(pkg, "assets", "palette.json")
     if os.path.isfile(pal_path):
         try:
             pal = json.load(open(pal_path, encoding="utf-8"))
@@ -140,27 +193,44 @@ def check_package(pkg):
             fail(f"palette: {rel(pal_path, pkg)} invalid JSON: {exc}")
             pal = None
         if pal:
-            colours = {c.get("name"): c.get("hex") for c in pal.get("colors", [])}
+            colours = pal.get("colors", [])
+            names = []
+            for c in colours:
+                cname, hexv = c.get("name"), c.get("hex")
+                if not cname or not isinstance(cname, str):
+                    fail(f"palette: colour without a name: {c!r}")
+                if not isinstance(hexv, str) or not re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", hexv or ""):
+                    fail(f"palette: colour '{cname}' has invalid hex {hexv!r} (want #RGB or #RRGGBB)")
+                names.append(cname)
+            dupes = {n for n in names if names.count(n) > 1 and n}
+            if dupes:
+                fail(f"palette: duplicate colour names {sorted(dupes)} — references would be ambiguous")
+            colours_map = {c.get("name"): c.get("hex") for c in colours}
             pairs = pal.get("pairs") or []
             if not pairs:
-                names = list(colours)
-                text = next((n for n in names if "text" in n.lower()), None)
-                bg = next((n for n in names if "background" in n.lower()), None)
+                text = next((n for n in names if n and "text" in n.lower()), None)
+                bg = next((n for n in names if n and "background" in n.lower()), None)
                 if text and bg:
                     pairs = [{"fg": text, "bg": bg, "min": 4.5}]
             for pair in pairs:
-                fg, bg = colours.get(pair.get("fg")), colours.get(pair.get("bg"))
+                fg, bg = colours_map.get(pair.get("fg")), colours_map.get(pair.get("bg"))
                 if not fg or not bg:
-                    warn(f"palette: pair {pair} references unknown colour name")
+                    fail(f"palette: pair {pair} references unknown colour name "
+                         f"(known: {', '.join(sorted(n for n in names if n))})")
+                    continue
+                try:
+                    minimum = float(pair.get("min", 4.5))
+                except (TypeError, ValueError):
+                    fail(f"palette: pair {pair} has non-numeric min")
                     continue
                 ratio = contrast(fg, bg)
-                minimum = float(pair.get("min", 4.5))
                 if ratio is None:
                     fail(f"palette: bad hex in pair {pair}")
                 elif ratio < minimum:
                     fail(f"palette: {pair.get('fg')} on {pair.get('bg')} = {ratio:.2f}:1 < {minimum}:1")
                 else:
                     print(f"palette: {pair.get('fg')} on {pair.get('bg')} = {ratio:.2f}:1 OK")
+
     # broken local links in markdown + guideline self-containment
     for fname in os.listdir(pkg):
         if fname.endswith(".md"):
@@ -168,8 +238,10 @@ def check_package(pkg):
     html_path = os.path.join(pkg, "guideline.html")
     if os.path.isfile(html_path):
         html = open(html_path, encoding="utf-8").read()
-        for m in re.finditer(r'<(?:img|link|script)[^>]+(?:src|href)="(http[^"]+)"', html):
-            warn(f"guideline: external reference {m.group(1)} — must be self-contained for offline use")
+        for m in re.finditer(r"<script[\s>]", html, re.I):
+            fail("guideline: contains <script> — must be self-contained static HTML")
+        for m in re.finditer(r'<(?:img|link|script|iframe)[^>]+(?:src|href)="(http[^"]+)"', html, re.I):
+            fail(f"guideline: external reference {m.group(1)} — must be self-contained for offline use")
 
 
 def _check_md_links(path, base):

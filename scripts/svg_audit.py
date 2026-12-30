@@ -68,6 +68,11 @@ def audit(path, bg=None):
         add("FAIL", "foreign-object", "Contains <foreignObject> (HTML inside SVG). Not portable.")
     if counts.get("style", 0):
         add("INFO", "style-block", "Uses a <style> block; inline fill attributes are more portable across tools.")
+        for style_el in root.iter():
+            if style_el.tag.split("}")[-1] == "style" and style_el.text:
+                if re.search(r"@import\b|url\(\s*['\"]?https?://", style_el.text, re.I):
+                    add("FAIL", "external-css", "SVG <style> uses @import or external url(): logos must be self-contained.")
+                    break
     if not counts.get("title", 0):
         add("INFO", "no-title", "No <title>: add one for accessibility (e.g. <title>Brand logo</title>).")
     if re.search(r"\d+\.\d{4,}", raw):

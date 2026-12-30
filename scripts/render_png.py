@@ -100,6 +100,8 @@ def available_backends():
         out.append("cairosvg")
     except Exception:
         pass
+    if _has_librsvg_ctypes():
+        out.append("librsvg-ctypes")
     if shutil.which("rsvg-convert"):
         out.append("rsvg-convert")
     if shutil.which("inkscape"):
@@ -259,7 +261,51 @@ def _qlmanage(svg_file, png, w, h, want_alpha=True):
         out.crop(box).resize((w, h)).save(png)
 
 
-BACKENDS = {"cairosvg": _cairosvg, "rsvg-convert": _rsvg, "inkscape": _inkscape, "chrome": _chrome, "qlmanage": _qlmanage}
+
+def _has_librsvg_ctypes():
+    import ctypes.util
+    return bool((ctypes.util.find_library("rsvg-2") or os.path.exists("/usr/lib/x86_64-linux-gnu/librsvg-2.so.2"))
+                and (ctypes.util.find_library("cairo") or os.path.exists("/usr/lib/x86_64-linux-gnu/libcairo.so.2")))
+
+
+def _librsvg_ctypes(svg_file, png, w, h):
+    import ctypes, ctypes.util
+    rsvg = ctypes.CDLL(ctypes.util.find_library("rsvg-2") or "librsvg-2.so.2")
+    cairo = ctypes.CDLL(ctypes.util.find_library("cairo") or "libcairo.so.2")
+
+    class RsvgRect(ctypes.Structure):
+        _fields_ = [("x", ctypes.c_double), ("y", ctypes.c_double),
+                    ("width", ctypes.c_double), ("height", ctypes.c_double)]
+
+    rsvg.rsvg_handle_new_from_file.argtypes = [ctypes.c_char_p, ctypes.c_void_p]
+    rsvg.rsvg_handle_new_from_file.restype = ctypes.c_void_p
+    rsvg.rsvg_handle_render_document.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.POINTER(RsvgRect), ctypes.c_void_p]
+    rsvg.rsvg_handle_render_document.restype = ctypes.c_bool
+    cairo.cairo_image_surface_create.argtypes = [ctypes.c_int, ctypes.c_int, ctypes.c_int]
+    cairo.cairo_image_surface_create.restype = ctypes.c_void_p
+    cairo.cairo_create.argtypes = [ctypes.c_void_p]
+    cairo.cairo_create.restype = ctypes.c_void_p
+    cairo.cairo_surface_write_to_png.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+    cairo.cairo_destroy.argtypes = [ctypes.c_void_p]
+    cairo.cairo_surface_destroy.argtypes = [ctypes.c_void_p]
+
+    handle = rsvg.rsvg_handle_new_from_file(os.fsencode(svg_file), None)
+    if not handle:
+        raise RuntimeError("librsvg could not load SVG")
+    surface = cairo.cairo_image_surface_create(0, int(w), int(h))  # CAIRO_FORMAT_ARGB32
+    cr = cairo.cairo_create(surface)
+    vp = RsvgRect(0.0, 0.0, float(w), float(h))
+    ok = rsvg.rsvg_handle_render_document(handle, cr, ctypes.byref(vp), None)
+    if not ok:
+        cairo.cairo_destroy(cr)
+        cairo.cairo_surface_destroy(surface)
+        raise RuntimeError("librsvg render failed")
+    cairo.cairo_surface_write_to_png(surface, os.fsencode(png))
+    cairo.cairo_destroy(cr)
+    cairo.cairo_surface_destroy(surface)
+
+
+BACKENDS = {"cairosvg": _cairosvg, "librsvg-ctypes": _librsvg_ctypes, "rsvg-convert": _rsvg, "inkscape": _inkscape, "chrome": _chrome, "qlmanage": _qlmanage}
 
 
 def render(svg_path, png_path, width, height, padding=0.0, bg=None, backend=None):
@@ -354,7 +400,9 @@ def main():
         else:
             folder = a.out_dir or os.path.dirname(os.path.abspath(f))
             os.makedirs(folder, exist_ok=True)
-            out = os.path.join(folder, os.path.splitext(os.path.basename(f))[0] + ".png")
+            stem = os.path.splitext(os.path.basename(f))[0]
+            suffix = f"-{a.size}" if (a.out_dir and a.size and a.size != 512) else ""
+            out = os.path.join(folder, f"{stem}{suffix}.png")
         if a.width and a.height:
             w, h = a.width, a.height
         else:

@@ -26,6 +26,7 @@ the system clock — pass --date to keep runs deterministic.
 Based on the brand-package architecture of brand-skills (MIT, see NOTICE).
 """
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -70,7 +71,12 @@ def err(msg):
 
 
 def slugify(text):
+    """ASCII slug; non-Latin names get a stable hash suffix so two different
+    Thai (or any non-ASCII) names never collide (fix 4). Pure function of name."""
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    if re.search(r"[^\x00-\x7f]", text) or not slug:
+        digest = hashlib.sha256(text.encode("utf-8")).hexdigest()[:8]
+        slug = (slug + "-" if slug else "brand-") + digest
     return slug or "brand"
 
 

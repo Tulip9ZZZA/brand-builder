@@ -15,6 +15,7 @@ requests, responsive). Deterministic except file mtimes. Missing sections are
 skipped, so it works at every stage of the package.
 """
 import argparse
+import base64
 import html
 import json
 import os
@@ -59,6 +60,18 @@ th{background:#f1efe9;font-weight:600}
 .dodont>div{border:1px solid var(--line);border-radius:8px;padding:14px}
 .dodont h4{font-family:Helvetica,Arial,sans-serif;font-size:.8rem;text-transform:uppercase;letter-spacing:.1em;margin-bottom:8px}
 footer{padding:28px 0;color:var(--accent);font-family:Helvetica,Arial,sans-serif;font-size:.78rem}
+.hero-logo{max-width:220px;max-height:90px;margin-bottom:16px;display:block}
+.logo-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.logo-tile img{max-width:200px;max-height:120px;width:auto;height:auto;display:block}
+.favicon-strip{display:flex;gap:14px;flex-wrap:wrap;margin-top:16px;align-items:center}
+.fav-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-family:Helvetica,Arial,sans-serif;font-size:.75rem}
+.fav-chip.dark{background:#1b1d1c;color:#f5f5f3;border-color:#1b1d1c}
+.specimen{border:1px solid var(--line);border-radius:8px;padding:16px;margin-top:14px;background:#fff}
+.specimen .big{font-size:1.6rem;letter-spacing:-0.01em;margin-bottom:6px}
+.mock-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:16px}
+.mock-card{border:1px solid var(--line);border-radius:8px;padding:14px;font-family:Helvetica,Arial,sans-serif;font-size:.82rem}
+.mock-card.dark{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+@media (max-width:640px){.logo-grid,.mock-grid{grid-template-columns:1fr}}
 @media (max-width:640px){header h1{font-size:2rem}.dodont{grid-template-columns:1fr}}
 """
 
@@ -86,44 +99,120 @@ def sections(markdown_text):
 
 
 def md_to_html(text):
-    """Small, safe subset: paragraphs, bullets, bold, quotes, tables skipped (rare in stage files)."""
+    """Small, safe subset: paragraphs, bullets, numbered lists, tables, ###/####
+    subheads, links, bold/italic/code, quotes (fix 3)."""
     parts, buf = [], []
+
     def flush_para():
         if buf:
             parts.append("<p>%s</p>" % inline("".join(buf)))
             buf.clear()
+
     def inline(t):
         t = html.escape(t, quote=False)
         t = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", t)
         t = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", t)
         t = re.sub(r"`([^`]+)`", r"<code>\1</code>", t)
+        def _link(m):
+            url = m.group(2).strip()
+            if not re.match(r"^(https?://|mailto:|#|/|\./)", url):
+                return m.group(1)  # disallowed scheme: keep the text, drop the link
+            return f"<a href=\"{url}\">{m.group(1)}</a>"
+        t = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", _link, t)
         return t
-    for line in (text or "").splitlines():
-        s = line.strip()
+
+    clean = re.sub(r"<!--.*?-->", "", text or "", flags=re.S)
+    lines = clean.splitlines()
+    i = 0
+    while i < len(lines):
+        s = lines[i].strip()
         if not s:
             flush_para()
-        elif s.startswith("- ") or s.startswith("* "):
+        elif s.startswith("### "):
             flush_para()
-            parts.append("<ul><li>%s</li></ul>" % inline(s[2:]))
+            parts.append("<h4>%s</h4>" % inline(s[4:]))
+        elif s.startswith("#### "):
+            flush_para()
+            parts.append("<h5>%s</h5>" % inline(s[5:]))
         elif s.startswith("> "):
             flush_para()
             parts.append("<div class='quote'>%s</div>" % inline(s[2:]))
+        elif s.startswith("| ") or s.startswith("|-") or (s.startswith("|") and i + 1 < len(lines)
+                                                          and re.match(r"^\|[\s:|-]+\|?$", lines[i + 1].strip())):
+            # markdown table: header row + separator + body rows
+            rows = []
+            while i < len(lines) and lines[i].strip().startswith("|"):
+                rows.append([c.strip() for c in lines[i].strip().strip("|").split("|")])
+                i += 1
+            i -= 1
+            if len(rows) >= 2 and re.match(r"^[\s:|-]+$", "".join(rows[1])):
+                header, body = rows[0], rows[2:]
+                cells = "".join("<th>%s</th>" % inline(c) for c in header)
+                out = ["<table><tr>%s</tr>" % cells]
+                for row in body:
+                    cells = "".join("<td>%s</td>" % inline(c) for c in row)
+                    out.append("<tr>%s</tr>" % cells)
+                parts.append("".join(out) + "</table>")
+            else:
+                for row in rows:
+                    parts.append("<p>%s</p>" % inline(" | ".join(row)))
+        elif re.match(r"^\d+[.)]\s+", s):
+            flush_para()
+            items = []
+            while i < len(lines) and re.match(r"^\d+[.)]\s+", lines[i].strip()):
+                items.append(re.sub(r"^\d+[.)]\s+", "", lines[i].strip()))
+                i += 1
+            i -= 1
+            parts.append("<ol>%s</ol>" % "".join("<li>%s</li>" % inline(it) for it in items))
+        elif s.startswith("- ") or s.startswith("* "):
+            flush_para()
+            item = s[2:]
+            while i + 1 < len(lines) and re.match(r"^\s{2,}\S", lines[i + 1]):
+                i += 1
+                item += " " + lines[i].strip()
+            parts.append("<ul><li>%s</li></ul>" % inline(item))
         else:
             buf.append(s + " ")
+        i += 1
     flush_para()
-    # merge consecutive uls
-    out, prev_ul = [], False
+    # merge consecutive lists/tables of the same kind into one block
+    CLOSERS = {"<ul>": "</ul>", "<ol>": "</ol>", "<table>": "</table>"}
+    out = []
     for p in parts:
-        is_ul = p.startswith("<ul>")
-        if is_ul and prev_ul:
-            out[-1] = out[-1][:-len("</ul>")] + p[len("<ul>"):]
+        kind = next((k for k in CLOSERS if p.startswith(k)), None)
+        if kind and out and out[-1].startswith(kind):
+            prev = out[-1][: -len(CLOSERS[kind])]      # drop previous closer
+            out[-1] = prev + p[len(kind):]             # append new body (opener removed)
         else:
             out.append(p)
-        prev_ul = is_ul
     return "\n".join(out)
 
 
-def svg_for(pkg, fname, dark=False):
+def sanitize_svg(svg, tag):
+    """Make an SVG safe to inline: no scripts, no event handlers, no external
+    references, and no id clashes with other inlined SVGs (fix 2)."""
+    # drop <script> elements entirely (paired or self-closing)
+    svg = re.sub(r"<script[\s>][^<]*(?:<(?!/script>)[^<]*)*</script>", "", svg, flags=re.I | re.S)
+    svg = re.sub(r"<script[^>]*/>", "", svg, flags=re.I)
+    # drop event-handler attributes (onclick=…, onload=…, on*=
+    svg = re.sub(r"\s+on[a-z]+\s*=\s*(?:\"[^\"]*\"|'[^']*'|[^\s>]+)", "", svg, flags=re.I)
+    # drop external-resource elements (remote images/uses) and external hrefs/srcs
+    svg = re.sub(r"<(?:image|use)[^>]*\b(?:xlink:href|href|src)\s*=\s*[\"']https?://[^\"']*[\"'][^>]*>", "", svg, flags=re.I)
+    svg = re.sub(r"\s(?:href|src)\s*=\s*[\"']https?://[^\"']*[\"']", "", svg, flags=re.I)
+    svg = re.sub(r"\s(?:href|src)\s*=\s*[\"']javascript:[^\"']*[\"']", "", svg, flags=re.I)
+    # namespace ids: id="X" -> id="{tag}X", and matching url(#X) / #X references
+    ids = set(re.findall(r'\bid\s*=\s*["\']([^"\']+)["\']', svg))
+    for i in ids:
+        if not i:
+            continue
+        esc = re.escape(i)
+        svg = re.sub(rf'\bid\s*=\s*["\']{esc}["\']', f'id="{tag}{esc}"', svg)
+        svg = svg.replace(f"url(#{esc})", f"url(#{tag}{esc})")
+        svg = re.sub(rf'((?:xlink:)?href\s*=\s*["\'])#{esc}(["\'])', rf"\g<1>#{tag}{esc}\g<2>", svg)
+    return svg
+
+
+def svg_for(pkg, fname, dark=False, tag=""):
     path = os.path.join(pkg, "assets", fname)
     if not os.path.isfile(path):
         return None
@@ -131,8 +220,38 @@ def svg_for(pkg, fname, dark=False):
     m = re.search(r"<svg[^>]*>", svg)
     if m and "width=" not in m.group(0):
         svg = svg.replace("<svg", '<svg width="200"', 1)
-    # strip <title> duplication noise is fine to keep; no scripts allowed
-    return svg
+    return sanitize_svg(svg, tag)
+
+
+def svg_img_tag(svg, alt, css_class="", width=None, height=None):
+    b64 = base64.b64encode(svg.encode("utf-8")).decode("ascii")
+    attrs = [f'src="data:image/svg+xml;base64,{b64}"', f'alt="{html.escape(alt)}"']
+    if css_class:
+        attrs.append(f'class="{css_class}"')
+    if width:
+        attrs.append(f'width="{width}"')
+    if height:
+        attrs.append(f'height="{height}"')
+    return "<img " + " ".join(attrs) + "/>"
+
+
+def _theme_css(pkg):
+    pal_path = os.path.join(pkg, "assets", "palette.json")
+    if not os.path.isfile(pal_path):
+        return ""
+    try:
+        pal = json.load(open(pal_path, encoding="utf-8"))
+        cols = pal.get("colors", [])
+        if not cols:
+            return ""
+        from audit_package import luminance
+        ranked = sorted([(luminance(c["hex"]) or 0.5, c["hex"]) for c in cols if c.get("hex")])
+        ink = ranked[0][1]
+        paper = ranked[-1][1] if ranked[-1][0] > 0.7 else "#faf9f6"
+        accent = ranked[len(ranked) // 2][1]
+        return f":root{{--ink:{ink};--paper:{paper};--accent:{accent};}}"
+    except Exception:
+        return ""
 
 
 def logo_tiles(pkg):
@@ -151,6 +270,31 @@ def logo_tiles(pkg):
                 return (i, fname)
         return (len(order), fname)
     return sorted(tiles, key=rank)
+
+
+def validate_palette(pal):
+    """Return a list of problems; empty list = valid (fix 2)."""
+    problems = []
+    names = []
+    for c in pal.get("colors", []):
+        cname, hexv = c.get("name"), c.get("hex")
+        if not cname or not isinstance(cname, str):
+            problems.append(f"colour without a name: {c!r}")
+        if not isinstance(hexv, str) or not re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", hexv or ""):
+            problems.append(f"colour '{cname}' has invalid hex {hexv!r} (want #RGB or #RRGGBB)")
+        names.append(cname)
+    dupes = sorted({n for n in names if n and names.count(n) > 1})
+    if dupes:
+        problems.append(f"duplicate colour names: {', '.join(dupes)}")
+    known = {c.get("name") for c in pal.get("colors", [])}
+    for pair in pal.get("pairs", []):
+        if pair.get("fg") not in known or pair.get("bg") not in known:
+            problems.append(f"pair {pair.get('fg')}/{pair.get('bg')} references unknown colour name")
+        try:
+            float(pair.get("min", 4.5))
+        except (TypeError, ValueError):
+            problems.append(f"pair {pair.get('fg')}/{pair.get('bg')} has non-numeric min {pair.get('min')!r}")
+    return problems
 
 
 def palette_section(pkg):
@@ -205,9 +349,11 @@ def build(pkg, out_path):
     parts = []
     parts.append("<!doctype html><html lang='%s'><head><meta charset='utf-8'>"
                  "<meta name='viewport' content='width=device-width,initial-scale=1'>"
-                 "<title>%s — Brand guidelines</title><style>%s</style></head><body>"
-                 % (html.escape((manifest.get("languages") or ["en"])[0]), html.escape(name), CSS))
-    parts.append("<main><header><h1>%s</h1><p>%s</p></header>" % (html.escape(name), html.escape(one_liner)))
+                 "<title>%s - Brand guidelines</title><style>%s%s</style></head><body>"
+                 % (html.escape((manifest.get("languages") or ["en"])[0]), html.escape(name), CSS, _theme_css(pkg)))
+    hero_svg = svg_for(pkg, "logo-primary.svg", tag="hero-") or svg_for(pkg, "logo-horizontal.svg", tag="hero-")
+    hero_html = svg_img_tag(hero_svg, name + " logo", css_class="hero-logo") if hero_svg else ""
+    parts.append("<main><header>%s<h1>%s</h1><p>%s</p></header>" % (hero_html, html.escape(name), html.escape(one_liner)))
     if tagline:
         parts.append("<p class='quote' style='font-size:1.2rem'>“%s”</p>" % html.escape(tagline))
 
@@ -219,18 +365,40 @@ def build(pkg, out_path):
     if tiles:
         nav.append(("logo", "Logo"))
         tile_html = []
-        for fname, dark in tiles:
-            svg = svg_for(pkg, fname, dark)
+        for idx, (fname, dark) in enumerate(tiles):
+            svg = svg_for(pkg, fname, dark, tag=f"gl{idx}-")
             if svg is None:
                 continue
             label = os.path.splitext(fname)[0].replace("_", " ").replace("-", " ")
             tile_html.append("<div class='logo-tile%s'>%s<small>%s</small></div>"
-                             % (" dark" if dark else "", svg, html.escape(label)))
-        body.append("<section id='logo'><h2>Logo</h2><div class='logo-grid'>%s</div>%s</section>"
-                    % ("".join(tile_html),
+                             % (" dark" if dark else "", svg_img_tag(svg, label), html.escape(label)))
+        fav_svg = svg_for(pkg, "favicon.svg", tag="fav-")
+        fav_strip = ""
+        if fav_svg:
+            fav_strip = ("<div class='favicon-strip'>"
+                         f"<span class='fav-chip'>{svg_img_tag(fav_svg, 'favicon 32px', width=32, height=32)} 32px light</span>"
+                         f"<span class='fav-chip dark'>{svg_img_tag(fav_svg, 'favicon 32px dark', width=32, height=32)} 32px dark</span>"
+                         f"<span class='fav-chip'>{svg_img_tag(fav_svg, 'favicon 16px', width=16, height=16)} 16px light</span>"
+                         f"<span class='fav-chip dark'>{svg_img_tag(fav_svg, 'favicon 16px dark', width=16, height=16)} 16px dark</span>"
+                         "</div>")
+        body.append("<section id='logo'><h2>Logo</h2><div class='logo-grid'>%s</div>%s%s</section>"
+                    % ("".join(tile_html), fav_strip,
                        md_to_html(vis.get("Logo usage", "")) if vis.get("Logo usage") else ""))
 
-    # Colour
+    # Colour — validate palette before building anything from it (fix 2)
+    pal_path = os.path.join(pkg, "assets", "palette.json")
+    if os.path.isfile(pal_path):
+        try:
+            pal_obj = json.load(open(pal_path, encoding="utf-8"))
+        except json.JSONDecodeError as exc:
+            print(f"palette: invalid JSON in {pal_path}: {exc}", file=sys.stderr)
+            sys.exit(2)
+        problems = validate_palette(pal_obj)
+        if problems:
+            for p in problems:
+                print(f"palette: {p}", file=sys.stderr)
+            print("palette: fix assets/palette.json before generating the guideline", file=sys.stderr)
+            sys.exit(2)
     sw, tbl = palette_section(pkg)
     colour_body = md_to_html(vis.get("Colour", "") or vis.get("Color", ""))
     if sw or colour_body:
@@ -240,6 +408,14 @@ def build(pkg, out_path):
     # Typography
     typo = vis.get("Typography", "")
     if typo:
+        specimen = ("<div class='specimen'><div class='big'>Aa Bb Cc 0123456789 / ก ข ค ง บ้านระย้า</div>"
+                    "<div>The quick brown fox jumps over the lazy dog. เป็นมนุษย์สุดประเสริฐเลิศคุณค่า</div></div>")
+        mocks = ("<div class='mock-grid'>"
+                 f"<div class='mock-card'><b>Web Header</b><br>{html.escape(name)} &middot; Shop &middot; Story &middot; Contact</div>"
+                 f"<div class='mock-card dark'><b>Signage Plaque</b><br>{html.escape(name)}</div>"
+                 f"<div class='mock-card'><b>Packaging Stamp</b><br>{html.escape(tagline or name)}</div>"
+                 f"<div class='mock-card dark'><b>Key Tag</b><br>{html.escape(name[:18])}</div>"
+                 "</div>")
         nav.append(("typography", "Type"))
         body.append("<section id='typography'><h2>Typography</h2>%s</section>" % md_to_html(typo))
 
